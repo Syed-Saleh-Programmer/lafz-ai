@@ -12,8 +12,30 @@ import { TypingService } from './typing';
 
 let transcriptionService: TranscriptionService | null = null;
 const typingService = new TypingService();
-let typingBuffer = "";
+
+// Typing queue — ensures clipboard operations don't overlap
+let typingQueue: string[] = [];
+let isTyping = false;
+let typingBuffer = '';
 let typingTimeout: NodeJS.Timeout | null = null;
+
+async function processTypingQueue() {
+  if (isTyping || typingQueue.length === 0) return;
+  isTyping = true;
+
+  while (typingQueue.length > 0) {
+    const text = typingQueue.shift()!;
+    console.log('Auto-typing...', text);
+    await typingService.type(text);
+  }
+
+  isTyping = false;
+}
+
+function queueTyping(text: string) {
+  typingQueue.push(text);
+  processTypingQueue();
+}
 
 const createWindow = () => {
   const { width: screenWidth } = screen.getPrimaryDisplay().workAreaSize;
@@ -60,26 +82,41 @@ app.on('ready', () => {
   console.log('  Alt+S = toggle recording');
   console.log('  Alt+H = quit app');
 
-  transcriptionService = new TranscriptionService((text) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('transcription-data', text);
-    }
-
-    // Auto-Type Logic: Debounce/Silence detection
-    if (typingTimeout) clearTimeout(typingTimeout);
-    typingBuffer = text;
-
-    typingTimeout = setTimeout(() => {
-      if (typingBuffer && typingBuffer.trim().length > 0) {
-        console.log("Auto-typing...", typingBuffer);
-        typingService.type(typingBuffer);
-
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.webContents.send('transcription-data', '');
-        }
-        typingBuffer = "";
+  transcriptionService = new TranscriptionService({
+    // Preview channel — live ghost text, fires frequently
+    onPreview: (text) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('transcription-preview', text);
       }
-    }, 1500);
+    },
+
+    // Final channel — confirmed text, triggers auto-type
+    onFinal: (text) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('transcription-final', text);
+      }
+
+      // Debounced typing: accumulate text, type after a short pause
+      if (typingTimeout) clearTimeout(typingTimeout);
+
+      // Append to buffer (multiple finals can arrive rapidly)
+      if (typingBuffer) {
+        typingBuffer += ' ' + text;
+      } else {
+        typingBuffer = text;
+      }
+
+      typingTimeout = setTimeout(() => {
+        if (typingBuffer && typingBuffer.trim().length > 0) {
+          queueTyping(typingBuffer.trim());
+
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('transcription-preview', '');
+          }
+          typingBuffer = '';
+        }
+      }, 600); // 600ms debounce — fast enough to feel responsive, enough for natural pauses
+    },
   });
 
   // Alt+L: Show/Hide UI bar

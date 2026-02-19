@@ -103,6 +103,9 @@ body {
 
 .recording #waveform {
   display: flex;
+  flex: 0 0 auto;
+  width: 80px;
+  margin-right: 12px;
 }
 
 .bar {
@@ -201,10 +204,26 @@ body {
   text-overflow: ellipsis;
   text-align: center;
   flex: 1;
+  transition: color 0.3s ease, opacity 0.3s ease;
 }
 
+/* During recording: show text alongside waveform */
 .recording #text-display {
-  display: none;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Preview (ghost text) — light, italic, appears as speech is detected */
+#text-display.preview {
+  color: rgba(180, 140, 255, 0.7) !important;
+  font-style: italic;
+}
+
+/* Final (confirmed text) — bright flash before clearing */
+#text-display.final {
+  color: rgba(167, 139, 250, 1) !important;
+  font-style: normal;
+  font-weight: 600;
 }
 
 /* ── Shortcut hint ── */
