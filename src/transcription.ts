@@ -29,10 +29,11 @@ export class TranscriptionService {
         const args = [
             '-m', modelPath,
             '-t', '4',           // 4 threads
-            '--step', '0',       // 0 step (realtime)
-            '--length', '5000',  // 5000ms buffer
+            '--step', '0',       // VAD-based (only transcribe on speech)
+            '--length', '10000', // 10s buffer for long uninterrupted speech
+            '--keep', '1000',    // 1s overlap so no audio is missed
+            '-kc',               // Keep context between chunks for continuity
         ];
-        // Note: 'stream' binary args vary by version. We use standard ones.
 
         try {
             this.process = spawn(streamPath, args);
@@ -95,8 +96,8 @@ export class TranscriptionService {
             const timestampMatch = trimmed.match(/^\[\d{2}:\d{2}:\d{2}\.\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}\.\d{3}\]\s*(.+)/);
             if (timestampMatch) {
                 const text = timestampMatch[1].trim();
-                // Skip if the extracted text is just [BLANK_AUDIO] or similar tags
-                if (text && text !== '[BLANK_AUDIO]' && text !== '[Start speaking]') {
+                // Skip bracket-enclosed noise tokens like [BLANK_AUDIO], [inhales], [Bell], [silence], etc.
+                if (text && !/^\[.*\]$/.test(text)) {
                     textParts.push(text);
                 }
                 continue;

@@ -36,11 +36,10 @@ const createWindow = () => {
     },
   });
 
-  // Center horizontally, position 100px above bottom of screen
-  const { height: screenHeight } = screen.getPrimaryDisplay().workAreaSize;
+  // Center horizontally, dock to top of screen
   const centeredX = Math.round((screenWidth - winWidth) / 2);
-  const bottomY = screenHeight - winHeight - 100;
-  mainWindow.setPosition(centeredX, bottomY);
+  const topY = 20;
+  mainWindow.setPosition(centeredX, topY);
 
   // and load the index.html of the app.
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
