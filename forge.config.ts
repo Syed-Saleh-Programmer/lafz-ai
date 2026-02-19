@@ -13,10 +13,15 @@ const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
     extraResource: [path.join(__dirname, 'resources')],
+    icon: path.join(__dirname, 'resources', 'lafz'),
   },
   rebuildConfig: {},
   makers: [
-    new MakerSquirrel({}),
+    new MakerSquirrel({
+      name: 'LafzAI',
+      setupIcon: path.join(__dirname, 'resources', 'lafz.ico'),
+      iconUrl: 'https://raw.githubusercontent.com/Syed-Saleh-Programmer/lafz-ai/main/resources/lafz.ico',
+    }),
     new MakerZIP({}, ['darwin']),
     new MakerRpm({}),
     new MakerDeb({}),
@@ -54,7 +59,7 @@ const config: ForgeConfig = {
       [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
       [FuseV1Options.EnableNodeCliInspectArguments]: false,
       [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
-      [FuseV1Options.OnlyLoadAppFromAsar]: true,
+      [FuseV1Options.OnlyLoadAppFromAsar]: false,
     }),
   ],
 };

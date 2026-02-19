@@ -1,8 +1,8 @@
 {
-  "name": "whisper-strip",
-  "productName": "whisper-strip",
+  "name": "lafz-ai",
+  "productName": "Lafz AI",
   "version": "1.0.0",
-  "description": "My Electron application description",
+  "description": "AI-powered voice transcription that types what you speak",
   "main": ".vite/build/main.js",
   "scripts": {
     "start": "electron-forge start",

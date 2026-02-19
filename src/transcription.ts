@@ -38,7 +38,7 @@ export class TranscriptionService {
         this.isInsideChunk = false;
 
         const isDev = !app.isPackaged;
-        const baseDir = isDev ? path.join(app.getAppPath(), 'resources') : process.resourcesPath;
+        const baseDir = isDev ? path.join(app.getAppPath(), 'resources') : path.join(process.resourcesPath, 'resources');
 
         const streamPath = path.join(baseDir, 'whisper-stream.exe');
         const modelPath = path.join(baseDir, 'ggml-tiny-q5_1.bin');
