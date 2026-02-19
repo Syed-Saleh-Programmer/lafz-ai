@@ -30,6 +30,7 @@ const createWindow = () => {
     alwaysOnTop: true,
     resizable: false,
     hasShadow: false,
+    show: false,  // Start hidden
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
     },
@@ -50,17 +51,15 @@ const createWindow = () => {
     );
   }
 
-  // Open the DevTools.
-  // mainWindow.webContents.openDevTools({ mode: 'detach' }); 
-
   return mainWindow;
 };
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
 app.on('ready', () => {
   const mainWindow = createWindow();
+  console.log('[Lafz AI] App started in background. Shortcuts:');
+  console.log('  Alt+L = show/hide UI bar');
+  console.log('  Alt+S = toggle recording');
+  console.log('  Alt+H = quit app');
 
   transcriptionService = new TranscriptionService((text) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -68,9 +67,7 @@ app.on('ready', () => {
     }
 
     // Auto-Type Logic: Debounce/Silence detection
-    // If silence for 1.5s, commit text
     if (typingTimeout) clearTimeout(typingTimeout);
-
     typingBuffer = text;
 
     typingTimeout = setTimeout(() => {
@@ -78,16 +75,25 @@ app.on('ready', () => {
         console.log("Auto-typing...", typingBuffer);
         typingService.type(typingBuffer);
 
-        // Clear UI
         if (mainWindow && !mainWindow.isDestroyed()) {
           mainWindow.webContents.send('transcription-data', '');
         }
         typingBuffer = "";
       }
-    }, 1500); // 1.5s silence threshold
+    }, 1500);
   });
 
-  // FR-8: Start/Stop (Toggle)
+  // Alt+L: Show/Hide UI bar
+  globalShortcut.register('Alt+L', () => {
+    console.log('Alt+L pressed');
+    if (mainWindow.isVisible()) {
+      mainWindow.hide();
+    } else {
+      mainWindow.show();
+    }
+  });
+
+  // Alt+S: Toggle recording
   globalShortcut.register('Alt+S', () => {
     console.log('Alt+S pressed');
     if (transcriptionService) {
@@ -95,26 +101,20 @@ app.on('ready', () => {
         transcriptionService.stop();
         mainWindow.webContents.send('status-update', 'idle');
       } else {
+        if (!mainWindow.isVisible()) mainWindow.show();
         transcriptionService.start();
         mainWindow.webContents.send('status-update', 'listening');
       }
     }
   });
 
-  // FR-9: Show/Hide
+  // Alt+H: Quit app
   globalShortcut.register('Alt+H', () => {
-    console.log('Alt+H pressed');
-    if (mainWindow.isVisible()) {
-      mainWindow.hide();
-    } else {
-      mainWindow.show();
-    }
+    console.log('Alt+H pressed — quitting');
+    app.quit();
   });
 });
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
@@ -122,12 +122,14 @@ app.on('window-all-closed', () => {
 });
 
 app.on('activate', () => {
-  // On OS X it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open.
   if (BrowserWindow.getAllWindows().length === 0) {
     createWindow();
   }
 });
 
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and import them here.
+app.on('will-quit', () => {
+  globalShortcut.unregisterAll();
+  if (transcriptionService && transcriptionService.isRunning()) {
+    transcriptionService.stop();
+  }
+});
