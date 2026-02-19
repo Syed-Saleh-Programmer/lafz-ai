@@ -1,4 +1,4 @@
-# Lafz AI — Architecture
+# Lafz AI Architecture
 
 ## 1) Overview
 
