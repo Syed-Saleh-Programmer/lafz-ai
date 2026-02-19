@@ -7,4 +7,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
         ipcRenderer.on('transcription-final', (_event, value) => callback(value)),
     onStatusUpdate: (callback: (status: string) => void) =>
         ipcRenderer.on('status-update', (_event, value) => callback(value)),
+    setDialogMode: (open: boolean) =>
+        ipcRenderer.send('set-dialog-mode', open),
 });

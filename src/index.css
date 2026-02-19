@@ -1,14 +1,10 @@
 /* ── Design tokens ── */
 :root {
-  --bg: #1a1a2e;
   --border-color: rgba(180, 140, 255, 0.35);
   --text-primary: rgba(255, 255, 255, 0.92);
   --text-secondary: rgba(255, 255, 255, 0.35);
   --bar-color: #ffffff;
   --radius: 50px;
-  --gradient-1: rgba(167, 139, 250, 0.5);
-  --gradient-2: rgba(120, 80, 255, 0.4);
-  --gradient-3: rgba(200, 160, 255, 0.3);
 }
 
 /* ── Reset ── */
@@ -36,7 +32,9 @@ body {
 #app {
   width: 400px;
   height: 80px;
-  background: var(--bg);
+  background: linear-gradient(135deg, #0a0a0f, #1a0a2e, #0a1628, #12061f, #0a0a0f);
+  background-size: 300% 300%;
+  animation: gradient-shift 8s ease-in-out infinite;
   border-radius: var(--radius);
   border: 2px solid var(--border-color);
   display: flex;
@@ -45,49 +43,34 @@ body {
   padding: 0 24px;
   position: relative;
   transition: border-color 0.5s ease;
-
-  /* Idle: subtle dark shadow */
-  box-shadow:
-    0 4px 20px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
-/* Recording: animated gradient glow */
+/* Recording: brighter border, faster gradient */
 #app.recording {
   border-color: rgba(180, 140, 255, 0.55);
-  animation: gradient-glow 3s ease-in-out infinite;
+  animation: gradient-shift 4s ease-in-out infinite;
 }
 
-@keyframes gradient-glow {
+@keyframes gradient-shift {
   0% {
-    box-shadow:
-      0 0 15px var(--gradient-1),
-      0 0 40px var(--gradient-2),
-      0 0 80px rgba(167, 139, 250, 0.12),
-      0 4px 20px rgba(0, 0, 0, 0.5);
+    background-position: 0% 50%;
   }
 
-  33% {
-    box-shadow:
-      0 0 20px var(--gradient-2),
-      0 0 50px var(--gradient-3),
-      0 0 90px rgba(120, 80, 255, 0.15),
-      0 4px 20px rgba(0, 0, 0, 0.5);
+  25% {
+    background-position: 100% 25%;
   }
 
-  66% {
-    box-shadow:
-      0 0 18px var(--gradient-3),
-      0 0 45px var(--gradient-1),
-      0 0 85px rgba(200, 160, 255, 0.12),
-      0 4px 20px rgba(0, 0, 0, 0.5);
+  50% {
+    background-position: 100% 50%;
+  }
+
+  75% {
+    background-position: 0% 75%;
   }
 
   100% {
-    box-shadow:
-      0 0 15px var(--gradient-1),
-      0 0 40px var(--gradient-2),
-      0 0 80px rgba(167, 139, 250, 0.12),
-      0 4px 20px rgba(0, 0, 0, 0.5);
+    background-position: 0% 50%;
   }
 }
 
@@ -226,23 +209,180 @@ body {
   font-weight: 600;
 }
 
-/* ── Shortcut hint ── */
-#shortcut-hint {
+
+
+/* ── Three-dot menu button ── */
+#menu-btn {
+  -webkit-app-region: no-drag;
   position: absolute;
-  right: 18px;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: var(--text-secondary);
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   background: rgba(255, 255, 255, 0.06);
-  padding: 3px 8px;
-  border-radius: 5px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.4s ease;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.25s ease;
 }
 
-.recording #shortcut-hint {
-  color: rgba(180, 140, 255, 0.7);
-  background: rgba(180, 140, 255, 0.08);
-  border-color: rgba(180, 140, 255, 0.15);
+#menu-btn:hover {
+  background: rgba(180, 140, 255, 0.15);
+  border-color: rgba(180, 140, 255, 0.3);
+}
+
+#menu-btn:active {
+  transform: scale(0.92);
+}
+
+#menu-btn .dot {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  transition: background 0.25s ease;
+}
+
+#menu-btn:hover .dot {
+  background: rgba(180, 140, 255, 0.85);
+}
+
+/* ── Shortcuts dialog overlay ── */
+#shortcuts-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: overlay-in 0.25s ease;
+}
+
+#shortcuts-overlay.hidden {
+  display: none;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+#shortcuts-dialog {
+  width: 360px;
+  background: linear-gradient(145deg, #0e0a1a, #1a0e30, #0e1428);
+  border: 1.5px solid rgba(180, 140, 255, 0.3);
+  border-radius: 18px;
+  padding: 0;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(180, 140, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  animation: dialog-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid rgba(180, 140, 255, 0.12);
+}
+
+.dialog-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+}
+
+#close-dialog-btn {
+  -webkit-app-region: no-drag;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  line-height: 1;
+}
+
+#close-dialog-btn:hover {
+  background: rgba(255, 80, 80, 0.15);
+  border-color: rgba(255, 80, 80, 0.3);
+  color: rgba(255, 120, 120, 0.9);
+}
+
+#close-dialog-btn:active {
+  transform: scale(0.9);
+}
+
+.dialog-body {
+  padding: 8px 12px 14px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  transition: background 0.2s ease;
+}
+
+.shortcut-row:hover {
+  background: rgba(180, 140, 255, 0.06);
+}
+
+.shortcut-key {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: rgba(180, 140, 255, 0.85);
+  background: rgba(180, 140, 255, 0.1);
+  border: 1px solid rgba(180, 140, 255, 0.2);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-family: 'Inter', monospace;
+  min-width: 80px;
+  text-align: center;
+}
+
+.shortcut-desc {
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.01em;
 }

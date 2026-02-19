@@ -18,6 +18,7 @@ interface ElectronAPI {
   onTranscriptionPreview: (callback: (text: string) => void) => void;
   onTranscriptionFinal: (callback: (text: string) => void) => void;
   onStatusUpdate: (callback: (status: string) => void) => void;
+  setDialogMode: (open: boolean) => void;
 }
 
 declare global {
@@ -28,7 +29,6 @@ declare global {
 
 const appContainer = document.getElementById('app');
 const textDisplay = document.getElementById('text-display');
-const shortcutHint = document.getElementById('shortcut-hint');
 
 // Initialize state
 if (textDisplay) textDisplay.innerText = "Ready";
@@ -42,12 +42,10 @@ window.electronAPI.onStatusUpdate((status) => {
     if (status === 'listening') {
       appContainer.classList.add('recording');
       textDisplay.innerText = "Listening...";
-      if (shortcutHint) shortcutHint.textContent = "Alt+S";
     } else {
       appContainer.classList.remove('recording');
       textDisplay.innerText = "Ready";
       hasPreview = false;
-      if (shortcutHint) shortcutHint.textContent = "Alt+S";
     }
   }
 });
@@ -88,6 +86,39 @@ window.electronAPI.onTranscriptionFinal((text) => {
         textDisplay.innerText = "Listening...";
       }
     }, 800);
+  }
+});
+
+// ───────── Shortcuts dialog ─────────
+
+const menuBtn = document.getElementById('menu-btn');
+const overlay = document.getElementById('shortcuts-overlay');
+const closeBtn = document.getElementById('close-dialog-btn');
+
+function openDialog() {
+  if (!overlay) return;
+  window.electronAPI.setDialogMode(true);
+  overlay.classList.remove('hidden');
+}
+
+function closeDialog() {
+  if (!overlay) return;
+  overlay.classList.add('hidden');
+  window.electronAPI.setDialogMode(false);
+}
+
+menuBtn?.addEventListener('click', openDialog);
+closeBtn?.addEventListener('click', closeDialog);
+
+// Close dialog when clicking outside the dialog card
+overlay?.addEventListener('click', (e) => {
+  if (e.target === overlay) closeDialog();
+});
+
+// Close dialog on Escape key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !overlay?.classList.contains('hidden')) {
+    closeDialog();
   }
 });
 

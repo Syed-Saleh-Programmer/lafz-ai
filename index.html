@@ -31,8 +31,36 @@
     </div>
     <!-- Text display (visible when idle / showing transcription) -->
     <div id="text-display">Ready</div>
-    <!-- Shortcut hint -->
-    <div id="shortcut-hint">Alt+S</div>
+    <!-- Three-dot menu button -->
+    <button id="menu-btn" title="Shortcuts">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </button>
+  </div>
+
+  <!-- Shortcuts dialog overlay -->
+  <div id="shortcuts-overlay" class="hidden">
+    <div id="shortcuts-dialog">
+      <div class="dialog-header">
+        <span class="dialog-title">Keyboard Shortcuts</span>
+        <button id="close-dialog-btn" title="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <div class="shortcut-row">
+          <span class="shortcut-key">Alt + S</span>
+          <span class="shortcut-desc">Start / Stop Recording</span>
+        </div>
+        <div class="shortcut-row">
+          <span class="shortcut-key">Alt + L</span>
+          <span class="shortcut-desc">Show / Hide Bar</span>
+        </div>
+        <div class="shortcut-row">
+          <span class="shortcut-key">Alt + H</span>
+          <span class="shortcut-desc">Quit App</span>
+        </div>
+      </div>
+    </div>
   </div>
   <script type="module" src="/src/renderer.ts"></script>
 </body>
